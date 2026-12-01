@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { resolve } from 'path';
 
 export default defineConfig({
+  base: '/nes-donkey-king4/',
   root: '.',
   publicDir: 'public',
   build: {
