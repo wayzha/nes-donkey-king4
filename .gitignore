@@ -1,2 +1,6 @@
-# donkey-kong.gba
+donkey-kong.gba
 *.gba
+node_modules/
+dist/
+wasm/build/
+public/wasm/

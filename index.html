@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Donkey Kong - GBA</title>
+  <meta name="description" content="Classic NES Series: Donkey Kong - GBA Web Emulator (mGBA WASM)">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦍</text></svg>">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+
+    body {
+      font-family: 'Press Start 2P', monospace, sans-serif;
+      background: #0f0f1a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      color: #e0e0e0;
+    }
+
+    .header {
+      text-align: center;
+      padding: 12px 20px;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      color: #f5c842;
+      text-shadow: 2px 2px 0px #c4830a, 0 0 20px rgba(245, 200, 66, 0.3);
+      letter-spacing: 2px;
+    }
+
+    .header .subtitle {
+      font-size: 9px;
+      color: #888;
+      margin-top: 6px;
+      letter-spacing: 1px;
+    }
+
+    .game-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 960px;
+      padding: 0 16px;
+      min-height: 0;
+      position: relative;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      max-height: calc(100vh - 160px);
+      border: 3px solid #f5c842;
+      border-radius: 4px;
+      box-shadow:
+        0 0 15px rgba(245, 200, 66, 0.15),
+        inset 0 0 30px rgba(0, 0, 0, 0.5);
+      background: #000;
+    }
+
+    #screen {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    #start-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.85);
+      cursor: pointer;
+      z-index: 10;
+      border-radius: 2px;
+    }
+
+    #start-overlay .start-text {
+      font-size: 16px;
+      color: #f5c842;
+      text-shadow: 0 0 10px rgba(245, 200, 66, 0.5);
+      animation: blink 1.2s ease-in-out infinite;
+    }
+
+    #start-overlay .start-hint {
+      font-size: 8px;
+      color: #888;
+      margin-top: 12px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .footer {
+      text-align: center;
+      padding: 8px 20px;
+      flex-shrink: 0;
+    }
+
+    .controls-info {
+      font-size: 8px;
+      color: #666;
+      line-height: 1.8;
+    }
+
+    .controls-info span { color: #f5c842; }
+
+    #status {
+      font-size: 8px;
+      color: #555;
+      margin-top: 4px;
+    }
+
+    #save-slots {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .slot-group {
+      display: flex;
+      gap: 2px;
+    }
+
+    .slot-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      padding: 4px 8px;
+      border: 1px solid #333;
+      background: #1a1a2e;
+      color: #aaa;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .slot-btn:hover:not(:disabled) {
+      border-color: #f5c842;
+      color: #f5c842;
+    }
+
+    .slot-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .save-btn { border-radius: 3px 0 0 3px; }
+    .load-btn { border-radius: 0 3px 3px 0; }
+
+    @media (max-width: 600px) {
+      .header h1 { font-size: 14px; }
+      .header .subtitle { font-size: 7px; }
+      .controls-info { font-size: 7px; }
+      .canvas-frame { max-height: calc(100vh - 140px); }
+    }
+
+    @media (max-height: 500px) {
+      .header { padding: 4px 20px; }
+      .header h1 { font-size: 12px; }
+      .header .subtitle { display: none; }
+      .footer { padding: 4px 20px; }
+      .canvas-frame { max-height: calc(100vh - 80px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🦍 DONKEY KONG 🦍</h1>
+    <div class="subtitle">CLASSIC NES SERIES · GAME BOY ADVANCE · mGBA</div>
+  </div>
+
+  <div class="game-wrapper">
+    <div class="canvas-frame">
+      <canvas id="screen"></canvas>
+      <div id="start-overlay">
+        <div class="start-text">PRESS START</div>
+        <div class="start-hint">Click or press Enter</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="controls-info">
+      <span>Arrow Keys</span> Move · <span>Z</span> A · <span>X</span> B · <span>Enter</span> Start · <span>Shift</span> Select · <span>A/S</span> L/R
+      <br>
+      <span>F5</span> Quick Save · <span>F8</span> Quick Load · <span>Gamepad</span> Supported
+    </div>
+    <div id="status">Ready</div>
+    <div id="save-slots"></div>
+  </div>
+
+  <script src="wasm/mgba.js"></script>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
